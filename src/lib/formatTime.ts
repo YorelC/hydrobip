@@ -1,7 +1,4 @@
-export interface TimeBreakdown {
-  label: string;
-  value: number;
-}
+import { TimeBreakdown } from '@/shared/types';
 
 const pad = (value: number) => value.toString().padStart(2, '0');
 

@@ -2,19 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export type TimerStatus = 'idle' | 'running' | 'paused' | 'completed';
+import { HydroLimits, TimerStatus, UseHydroTimerOptions } from '@/shared/types';
 
-export const HYDRO_LIMITS = {
+export const HYDRO_LIMITS: HydroLimits = {
   session: { min: 15, max: 240, step: 5 },
   interval: { min: 5, max: 60, step: 5 }
-} as const;
-
-interface UseHydroTimerOptions {
-  defaultSessionMinutes?: number;
-  defaultIntervalMinutes?: number;
-  onIntervalBeep?: () => void;
-  onSessionComplete?: () => void;
-}
+};
 
 const clampValue = (value: number, min: number, max: number) =>
   Math.min(Math.max(Math.round(value), min), max);
