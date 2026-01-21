@@ -34,6 +34,7 @@ export interface QuickPresetOption {
   value: number;
   label: string;
   isActive: boolean;
+  isDisabled: boolean;
   onSelect: () => void;
 }
 
@@ -41,11 +42,6 @@ export interface RangeControlProps {
   id: string;
   label: string;
   helper: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (value: number) => void;
   quickOptions: QuickPresetOption[];
 }
 

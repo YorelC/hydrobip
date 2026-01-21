@@ -1,0 +1,29 @@
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="waterGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#22d3ee;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0891b2;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Fond -->
+  <rect width="180" height="180" rx="40" fill="#010915"/>
+  
+  <!-- Goutte d'eau stylisée -->
+  <path d="M90 15C90 15 50 65 50 110C50 145 67.614 175 90 175C112.386 175 130 145 130 110C130 65 90 15 90 15Z" 
+        fill="url(#waterGradient)" 
+        filter="url(#glow)"
+        opacity="0.9"/>
+  
+  <!-- Reflet lumineux -->
+  <path d="M80 55C80 55 60 85 60 105C60 125 68.954 145 80 145C91.046 145 100 125 100 105C100 85 80 55 80 55Z" 
+        fill="rgba(255,255,255,0.3)" 
+        opacity="0.8"/>
+</svg>

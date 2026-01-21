@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HydroLimits, TimerStatus, UseHydroTimerOptions } from '@/shared/types';
 
 export const HYDRO_LIMITS: HydroLimits = {
-  session: { min: 15, max: 240, step: 5 },
+  session: { min: 15, max: 500, step: 5 },
   interval: { min: 5, max: 60, step: 5 }
 };
 
@@ -107,19 +107,30 @@ export const useHydroTimer = ({
     setStatus('paused');
   }, [status]);
 
-  const updateSessionMinutes = useCallback((value: number) => {
-    const nextMinutes = clampValue(value, HYDRO_LIMITS.session.min, HYDRO_LIMITS.session.max);
-    setSessionMinutesState(nextMinutes);
-    const nextSessionMs = nextMinutes * 60 * 1000;
-    setElapsedMs((current) => Math.min(current, nextSessionMs));
-    if (lastBeepRef.current > nextSessionMs) {
-      lastBeepRef.current = nextSessionMs;
-    }
-  }, []);
+  const updateSessionMinutes = useCallback(
+    (value: number) => {
+      const nextMinutes = clampValue(value, HYDRO_LIMITS.session.min, HYDRO_LIMITS.session.max);
+      setSessionMinutesState(nextMinutes);
+      const nextSessionMs = nextMinutes * 60 * 1000;
+      setElapsedMs((current) => Math.min(current, nextSessionMs));
+      if (lastBeepRef.current > nextSessionMs) {
+        lastBeepRef.current = nextSessionMs;
+      }
 
-  const updateIntervalMinutes = useCallback((value: number) => {
-    setIntervalMinutesState(clampValue(value, HYDRO_LIMITS.interval.min, HYDRO_LIMITS.interval.max));
-  }, []);
+      if (intervalMinutes > nextMinutes) {
+        setIntervalMinutesState(nextMinutes);
+      }
+    },
+    [intervalMinutes]
+  );
+
+  const updateIntervalMinutes = useCallback(
+    (value: number) => {
+      const nextInterval = clampValue(value, HYDRO_LIMITS.interval.min, HYDRO_LIMITS.interval.max);
+      setIntervalMinutesState(Math.min(nextInterval, sessionMinutes));
+    },
+    [sessionMinutes]
+  );
 
   const remainingMs = Math.max(sessionMs - elapsedMs, 0);
   const nextBeepInMs = Math.max(intervalMs - (elapsedMs - lastBeepElapsedMs), 0);

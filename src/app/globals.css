@@ -15,20 +15,13 @@ body {
 #hydro-background {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 10% 20%, rgba(70, 194, 255, 0.15), transparent 45%),
-    radial-gradient(circle at 80% 0%, rgba(0, 255, 247, 0.2), transparent 40%),
-    radial-gradient(circle at 0% 80%, rgba(255, 255, 255, 0.08), transparent 45%),
-    linear-gradient(120deg, rgba(2, 6, 23, 0.95), rgba(1, 25, 44, 0.85));
+  background: 
+    radial-gradient(ellipse at 10% 20%, rgba(70, 194, 255, 0.12), transparent 40%),
+    radial-gradient(ellipse at 80% 0%, rgba(0, 255, 247, 0.15), transparent 35%),
+    linear-gradient(135deg, rgba(2, 6, 23, 0.98), rgba(1, 25, 44, 0.9));
   z-index: -2;
-}
-
-#hydro-background::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--water-grid);
-  background-size: 120px 120px;
-  opacity: 0.25;
+  will-change: auto;
+  contain: paint;
 }
 
 .glass-panel {

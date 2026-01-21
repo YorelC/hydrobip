@@ -23,7 +23,7 @@ export default function HydroTimerSectionUI({
   return (
     <section className="glass-panel rounded-3xl border border-white/10 p-6 shadow-2xl shadow-cyan-900/20 backdrop-blur-xl sm:p-10">
       <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col justify-between gap-8">
           <TimerOverview
             statusLabel={statusLabel}
             remainingDurationLabel={remainingDurationLabel}
@@ -65,7 +65,7 @@ function TimerOverview({
   progressDegrees: number;
 }) {
   return (
-    <div className="relative flex flex-col items-center gap-6 rounded-2xl bg-white/5 p-8 sm:flex-row">
+    <div className="relative flex flex-col items-center gap-6 rounded-2xl bg-white/5 p-4 sm:flex-row">
       <TimerRing progressDegrees={progressDegrees} statusLabel={statusLabel} remainingDurationLabel={remainingDurationLabel} />
 
       <div className="flex flex-1 flex-col gap-6">
@@ -191,20 +191,10 @@ function ControlCard({ heading, children }: { heading: string; children: ReactNo
 function RangeControl({ control }: { control: RangeControlProps }) {
   return (
     <div>
-      <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs uppercase tracking-[0.2em] text-slate-400">
         <span>{control.label}</span>
         <span>{control.helper}</span>
       </div>
-      <input
-        id={control.id}
-        type="range"
-        min={control.min}
-        max={control.max}
-        step={control.step}
-        value={control.value}
-        onChange={(event) => control.onChange(Number(event.target.value))}
-        className="mt-3 w-full accent-cyan-300"
-      />
       <div className="mt-4 flex flex-wrap gap-2">
         {control.quickOptions.map((option) => (
           <QuickPresetChip key={option.value} option={option} />
@@ -218,9 +208,18 @@ function QuickPresetChip({ option }: { option: QuickPresetOption }) {
   return (
     <button
       type="button"
-      onClick={option.onSelect}
-      className={`rounded-full px-4 py-1 text-sm ${
-        option.isActive ? 'bg-cyan-300 text-slate-950' : 'bg-white/10 text-white hover:bg-white/20'
+      onClick={() => {
+        if (!option.isDisabled) {
+          option.onSelect();
+        }
+      }}
+      disabled={option.isDisabled}
+      className={`rounded-full px-4 py-1 text-sm transition ${
+        option.isDisabled
+          ? 'cursor-not-allowed border border-white/10 text-slate-500 opacity-60'
+          : option.isActive
+            ? 'bg-cyan-300 text-slate-950'
+            : 'bg-white/10 text-white hover:bg-white/20'
       }`}
     >
       {option.label}

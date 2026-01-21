@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { useBeepSound } from '@/hooks/useBeepSound';
 import { HYDRO_LIMITS, useHydroTimer } from '@/hooks/useHydroTimer';
@@ -14,8 +14,8 @@ import {
   TimerStatus
 } from '@/shared/types';
 
-const SESSION_PRESETS = [30, 60, 90, 120, 180];
-const INTERVAL_PRESETS = [15, 20, 25, 30, 45];
+const SESSION_PRESETS = [15, 30, 60, 90, 120, 180, 240, 500];
+const INTERVAL_PRESETS = [5, 10, 15, 20, 25, 30, 45, 60];
 
 const STATUS_LABELS: Record<TimerStatus, string> = {
   idle: 'Prêt',
@@ -38,15 +38,22 @@ const formatNextBeepLabel = (ms: number) => {
   return minutes === 0 ? `${seconds} s` : `${minutes} min ${seconds.toString().padStart(2, '0')} s`;
 };
 
-const buildQuickOptions = (
-  values: number[],
-  currentValue: number,
-  onSelectValue: (value: number) => void
-): QuickPresetOption[] =>
+const buildQuickOptions = ({
+  values,
+  currentValue,
+  onSelectValue,
+  isDisabled
+}: {
+  values: number[];
+  currentValue: number;
+  onSelectValue: (value: number) => void;
+  isDisabled?: (value: number) => boolean;
+}): QuickPresetOption[] =>
   values.map((value) => ({
     value,
     label: formatMinutesLabel(value),
     isActive: value === currentValue,
+    isDisabled: isDisabled?.(value) ?? false,
     onSelect: () => onSelectValue(value)
   }));
 
@@ -54,35 +61,24 @@ interface RangeControlBuilderOptions {
   id: string;
   label: string;
   helper: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  quickPresetValues: number[];
-  onChangeValue: (value: number) => void;
+  quickOptions: QuickPresetOption[];
 }
 
-const buildRangeControl = ({
+const buildRangeControl = ({ id, label, helper, quickOptions }: RangeControlBuilderOptions): RangeControlProps => ({
   id,
   label,
   helper,
-  value,
-  min,
-  max,
-  step,
-  quickPresetValues,
-  onChangeValue
-}: RangeControlBuilderOptions): RangeControlProps => ({
-  id,
-  label,
-  helper,
-  value,
-  min,
-  max,
-  step,
-  onChange: onChangeValue,
-  quickOptions: buildQuickOptions(quickPresetValues, value, onChangeValue)
+  quickOptions
 });
+
+const findBestIntervalForSession = (sessionMinutes: number) => {
+  const allowedIntervals = INTERVAL_PRESETS.filter((value) => value <= sessionMinutes);
+  if (allowedIntervals.length === 0) {
+    return HYDRO_LIMITS.interval.min;
+  }
+
+  return allowedIntervals[allowedIntervals.length - 1];
+};
 
 const buildActionState = ({
   canStart,
@@ -123,6 +119,17 @@ export const useHydroTimerSectionLogic = ({
     return `${timer.sessionMinutes} min · ${reminderCount} rappels`;
   }, [timer.intervalMinutes, timer.sessionMinutes]);
 
+  const handleSessionPresetSelect = useCallback(
+    (nextMinutes: number) => {
+      timer.setSessionMinutes(nextMinutes);
+      if (timer.intervalMinutes > nextMinutes) {
+        const bestInterval = findBestIntervalForSession(nextMinutes);
+        timer.setIntervalMinutes(bestInterval);
+      }
+    },
+    [timer.intervalMinutes, timer.setIntervalMinutes, timer.setSessionMinutes]
+  );
+
   const actionState = buildActionState({
     canStart: timer.status !== 'running',
     canPause: timer.status === 'running',
@@ -138,14 +145,13 @@ export const useHydroTimerSectionLogic = ({
         id: 'session-duration',
         label: 'Durée de session',
         helper: sessionHelper,
-        value: timer.sessionMinutes,
-        min: HYDRO_LIMITS.session.min,
-        max: HYDRO_LIMITS.session.max,
-        step: HYDRO_LIMITS.session.step,
-        quickPresetValues: SESSION_PRESETS,
-        onChangeValue: timer.setSessionMinutes
+        quickOptions: buildQuickOptions({
+          values: SESSION_PRESETS,
+          currentValue: timer.sessionMinutes,
+          onSelectValue: handleSessionPresetSelect
+        })
       }),
-    [sessionHelper, timer.setSessionMinutes, timer.sessionMinutes]
+    [handleSessionPresetSelect, sessionHelper, timer.sessionMinutes]
   );
 
   const intervalControl = useMemo(
@@ -154,14 +160,14 @@ export const useHydroTimerSectionLogic = ({
         id: 'interval-duration',
         label: 'Intervalle de bip',
         helper: `Toutes les ${timer.intervalMinutes} min`,
-        value: timer.intervalMinutes,
-        min: HYDRO_LIMITS.interval.min,
-        max: HYDRO_LIMITS.interval.max,
-        step: HYDRO_LIMITS.interval.step,
-        quickPresetValues: INTERVAL_PRESETS,
-        onChangeValue: timer.setIntervalMinutes
+        quickOptions: buildQuickOptions({
+          values: INTERVAL_PRESETS,
+          currentValue: timer.intervalMinutes,
+          onSelectValue: timer.setIntervalMinutes,
+          isDisabled: (value) => value > timer.sessionMinutes
+        })
       }),
-    [timer.intervalMinutes, timer.setIntervalMinutes]
+    [timer.intervalMinutes, timer.setIntervalMinutes, timer.sessionMinutes]
   );
 
   return {
